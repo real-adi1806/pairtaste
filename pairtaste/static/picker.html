@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pairtaste picker</title>
+<style>
+  body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; color: #111; background: #fff; }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  p { margin: 0 0 16px; color: #444; font-size: 14px; }
+  .pair { display: flex; gap: 24px; }
+  figure { flex: 1; margin: 0; }
+  img { display: block; width: 100%; height: 62vh; object-fit: contain; border: 1px solid #ccc; background: #fafafa; }
+  figcaption { font-size: 12px; color: #666; margin-top: 4px; overflow-wrap: anywhere; }
+  .actions { display: flex; gap: 12px; margin-top: 16px; }
+  button { font: inherit; font-size: 15px; padding: 10px 20px; border: 1px solid #222; background: #fff; color: #111; cursor: pointer; min-height: 44px; }
+  button:hover { background: #f0f0f0; }
+  button:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+  #done { display: none; font-size: 15px; }
+</style>
+</head>
+<body>
+<h1>Which one do you prefer?</h1>
+<p id="count">loading</p>
+<div id="picker">
+  <div class="pair">
+    <figure><img id="left" alt="left image"><figcaption id="left-name"></figcaption></figure>
+    <figure><img id="right" alt="right image"><figcaption id="right-name"></figcaption></figure>
+  </div>
+  <div class="actions">
+    <button id="pick-left">Left (A)</button>
+    <button id="pick-right">Right (D)</button>
+    <button id="skip">Skip (S)</button>
+  </div>
+</div>
+<p id="done">Done. Your picks are saved. Close this tab and run <code>uv run pairtaste train --images YOUR_FOLDER</code>.</p>
+<script>
+let pair = null;
+let busy = false;
+
+function render(state) {
+  pair = state.pair;
+  document.getElementById("count").textContent = "pick " + Math.min(state.done + 1, state.target) + " of " + state.target;
+  if (!pair) {
+    document.getElementById("picker").style.display = "none";
+    document.getElementById("done").style.display = "block";
+    document.getElementById("count").textContent = state.done + " picks saved";
+    return;
+  }
+  for (const side of ["left", "right"]) {
+    document.getElementById(side).src = "/img/" + encodeURIComponent(pair[side]);
+    document.getElementById(side + "-name").textContent = pair[side];
+  }
+}
+
+async function send(path, body) {
+  if (busy || !pair) return;
+  busy = true;
+  try {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    render(await r.json());
+  } finally {
+    busy = false;
+  }
+}
+
+const choose = (side) => send("/api/pick", { left: pair && pair.left, right: pair && pair.right, chose: side });
+document.getElementById("pick-left").onclick = () => choose("left");
+document.getElementById("pick-right").onclick = () => choose("right");
+document.getElementById("skip").onclick = () => send("/api/skip", {});
+document.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  if (k === "a" || k === "arrowleft") choose("left");
+  if (k === "d" || k === "arrowright") choose("right");
+  if (k === "s") send("/api/skip", {});
+});
+fetch("/api/state").then((r) => r.json()).then(render);
+</script>
+</body>
+</html>

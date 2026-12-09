@@ -1,0 +1,19 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Create a Python 3.12 environment
+        run: uv venv --python 3.12 .venv
+      - name: "Install what the tests import (no torch: the tests never load a model)"
+        run: uv pip install numpy==2.5.5 matplotlib==3.11.2 pillow==13.0.0 pytest==9.2.0
+      - name: Run the tests
+        run: .venv/bin/python -m pytest -q

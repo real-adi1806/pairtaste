@@ -1,0 +1,8 @@
+[
+ {"prompt": "a red bicycle", "rank": [0, 1, 2], "image_path": ["00000.jpg", "00001.jpg", "00002.jpg"],
+  "raw_annotations": [{"annotation": [0, 1, 2], "user_hash": 222}, {"annotation": [2, 0, 1], "user_hash": 111}]},
+ {"prompt": "a lighthouse at dusk", "rank": [1, 0, 3, 2], "image_path": ["00003.jpg", "00004.jpg", "00005.jpg", "00006.jpg"],
+  "raw_annotations": [{"annotation": [1, 0, 3, 2], "user_hash": 222}, {"annotation": [0, 0, 1, 2], "user_hash": 111}]},
+ {"prompt": "a bowl of soup", "rank": [1, 0], "image_path": ["00007.jpg", "00008.jpg"],
+  "raw_annotations": [{"annotation": [1, 0], "user_hash": 111}, {"annotation": [0, 1], "user_hash": 222}]}
+]
