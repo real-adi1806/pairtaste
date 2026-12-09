@@ -52,4 +52,4 @@ def test_no_private_details():
 
 
 def test_licence_holder():
-    assert "Copyright (c) 2026 pairtaste contributors" in (ROOT / "LICENSE").read_text()
+    assert "Copyright (c) 2026 Adithya Krishnan" in (ROOT / "LICENSE").read_text()
