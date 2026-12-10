@@ -108,6 +108,8 @@ person's picks that the crowd model has not already learned.
 
 ![The same nine images for one held-out prompt, ranked by the generic score, by one rater's model, and by the rater](figures/grid.jpg)
 
+*How to read it: the bottom row is one person's own ranking of nine images, best on the left. The top row is a generic "looks good" score's ranking; the middle row is a model trained on 200 of that person's picks. Here the generic score matched the person better (75% of pairs against 69%). It is one hand-picked example of the main finding, not a typical case.*
+
 ## How it works
 
 ```
